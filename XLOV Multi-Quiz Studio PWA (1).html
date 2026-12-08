@@ -1,0 +1,2061 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>EVOL Quiz Studio — K-Pop Interactive Quiz Hub</title>
+
+  <!-- PWA & Mobile Home Screen Meta Tags -->
+  <meta name="theme-color" content="#09070e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="EVOL Studio" />
+  <link id="pwa-manifest-link" rel="manifest" href="" />
+  <link id="apple-touch-icon-link" rel="apple-touch-icon" href="" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Space Grotesk -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Space Grotesk', 'sans-serif'],
+          },
+          colors: {
+            obsidian: '#09070e',
+            card: '#13101d',
+            neonPink: '#ff2a85',
+            neonViolet: '#9d4edd',
+            neonCyan: '#06b6d4',
+          },
+          boxShadow: {
+            neon: '0 0 25px rgba(255, 42, 133, 0.35)',
+            violetGlow: '0 0 25px rgba(157, 78, 221, 0.3)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #09070e;
+      background-image:
+        radial-gradient(circle at 12% 10%, rgba(255, 42, 133, 0.14) 0%, transparent 38%),
+        radial-gradient(circle at 88% 85%, rgba(157, 78, 221, 0.16) 0%, transparent 45%);
+      color: #f8fafc;
+      min-height: 100vh;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .glass-panel {
+      background: rgba(19, 16, 29, 0.82);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+    }
+
+    .glass-card {
+      background: rgba(27, 22, 41, 0.65);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .glass-card:hover:not(:disabled) {
+      border-color: rgba(255, 42, 133, 0.5);
+      transform: translateY(-2px);
+      box-shadow: 0 10px 28px rgba(255, 42, 133, 0.16);
+    }
+
+    .gradient-text {
+      background: linear-gradient(135deg, #ff2a85 0%, #c77dff 52%, #38bdf8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #ff2a85 0%, #9d4edd 100%);
+      transition: all 0.25s ease;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      filter: brightness(1.12);
+      box-shadow: 0 0 24px rgba(255, 42, 133, 0.45);
+      transform: translateY(-1px);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #09070e;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #2e2645;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #ff2a85;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-neonPink selection:text-white pb-16">
+
+  <!-- Toast Notification Banner -->
+  <div id="toast-container" class="fixed top-4 right-4 z-[60] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-40 glass-panel border-b border-white/10">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-2 sm:gap-4">
+      <!-- Brand Identity (Click to return to Multi-Quiz Hub) -->
+      <button onclick="navigateTo('hub')" class="flex items-center gap-2.5 text-left group focus:outline-none">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-neonPink via-neonViolet to-neonCyan flex items-center justify-center shadow-neon font-display font-bold text-lg text-white group-hover:scale-105 transition">
+          X
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-display font-bold text-base sm:text-xl tracking-tight text-white">EVOL <span class="gradient-text">STUDIO</span></h1>
+            <span class="hidden md:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider bg-neonPink/20 text-neonPink border border-neonPink/30">
+              PWA Hub
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-400 hidden sm:block">Multi-Quiz • 1-Attempt Verified</p>
+        </div>
+      </button>
+
+      <!-- Main Navigation Pills -->
+      <nav class="flex items-center gap-1.5 sm:gap-2">
+        <button id="nav-hub" onclick="navigateTo('hub')" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-neonPink text-white shadow transition flex items-center gap-1.5">
+          <i class="fa-solid fa-grid-2"></i>
+          <span>Quizzes</span>
+        </button>
+
+        <button id="nav-builder" onclick="navigateTo('builder')" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 hover:text-white hover:bg-white/10 transition flex items-center gap-1.5">
+          <i class="fa-solid fa-plus-circle text-neonViolet"></i>
+          <span class="hidden sm:inline">Create Quiz</span>
+          <span class="sm:hidden">Create</span>
+        </button>
+
+        <!-- Notification Bell Dropdown Trigger -->
+        <div class="relative">
+          <button id="notif-bell-btn" onclick="toggleNotificationsPanel()" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-200 flex items-center justify-center relative transition" title="Live Notifications">
+            <i class="fa-solid fa-bell text-amber-400"></i>
+            <span id="notif-badge" class="hidden absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-neonPink text-white text-[10px] font-bold flex items-center justify-center shadow">
+              0
+            </span>
+          </button>
+
+          <!-- Notifications Dropdown Panel -->
+          <div id="notif-dropdown" class="hidden absolute right-0 mt-2 w-80 sm:w-96 glass-panel rounded-2xl border border-white/15 shadow-2xl overflow-hidden z-50">
+            <div class="p-3.5 border-b border-white/10 flex items-center justify-between bg-black/40">
+              <div class="flex items-center gap-2">
+                <span class="font-display font-bold text-sm text-white">Live Activity Feed</span>
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+              </div>
+              <button id="browser-push-btn" onclick="requestBrowserNotifications()" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-neonPink/20 text-neonPink border border-neonPink/30 hover:bg-neonPink/30 transition">
+                <i class="fa-solid fa-bell-ring mr-1"></i>Turn On Alerts
+              </button>
+            </div>
+            <div id="notif-list" class="max-h-72 overflow-y-auto divide-y divide-white/5">
+              <div class="p-6 text-center text-xs text-slate-400">Listening for live quiz & leaderboard updates...</div>
+            </div>
+            <div class="p-2.5 border-t border-white/10 bg-black/30 text-center">
+              <button onclick="markNotificationsRead()" class="text-xs text-slate-400 hover:text-white transition">Mark all as read</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Add to Home Screen / Install PWA Button -->
+        <button id="install-pwa-btn" onclick="triggerPWAInstall()" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-300 transition flex items-center gap-1.5" title="Add to Home Screen">
+          <i class="fa-solid fa-mobile-screen-button"></i>
+          <span class="hidden md:inline">Install App</span>
+        </button>
+
+        <!-- Export / GitHub Deploy Modal Button -->
+        <button onclick="openExportModal()" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-200 flex items-center justify-center transition" title="Export for GitHub Pages">
+          <i class="fa-solid fa-cloud-arrow-down text-neonCyan"></i>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content Area -->
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 pt-6 space-y-6">
+
+    <!-- Persistent One-Time Profile Strip (Applies across ALL quizzes) -->
+    <div class="glass-panel rounded-2xl p-3.5 sm:p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div id="profile-avatar" class="w-10 h-10 rounded-full bg-gradient-to-tr from-neonPink to-neonViolet flex items-center justify-center font-display font-bold text-white text-sm shrink-0 shadow">
+          EV
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <span id="profile-name-display" class="font-semibold text-sm sm:text-base text-white">Connecting EVOL Account...</span>
+            <button onclick="openProfileModal()" class="text-xs text-neonPink hover:underline font-medium">
+              <i class="fa-solid fa-pen-to-square mr-1"></i>Edit Nickname
+            </button>
+          </div>
+          <p class="text-[11px] text-slate-400 font-mono">
+            Single Sign-On ID: <span id="profile-uid-display">initializing...</span>
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 self-end sm:self-center">
+        <span id="completed-count-badge" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/5 border border-white/10 text-slate-300">
+          0 Quizzes Completed
+        </span>
+        <button id="google-link-btn" onclick="linkGoogleAccount()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-white text-slate-900 hover:bg-slate-200 transition flex items-center gap-1.5 shadow">
+          <i class="fa-brands fa-google text-neonPink"></i>
+          <span>Link Google</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 1: MULTI-QUIZ HUB (HOME)                                         -->
+    <!-- ===================================================================== -->
+    <section id="view-hub" class="space-y-6">
+      <!-- Hero Banner -->
+      <div class="glass-panel rounded-3xl p-6 sm:p-8 relative overflow-hidden">
+        <div class="absolute -top-24 -right-24 w-72 h-72 rounded-full bg-neonPink/15 blur-3xl pointer-events-none"></div>
+        <div class="absolute -bottom-24 -left-24 w-72 h-72 rounded-full bg-neonViolet/15 blur-3xl pointer-events-none"></div>
+
+        <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div class="space-y-2 max-w-2xl">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-neonPink/15 border border-neonPink/30 text-neonPink text-xs font-semibold uppercase tracking-wider">
+              <i class="fa-solid fa-shield-check"></i> One-Time Sign-In • Fair Single-Attempt Rankings
+            </div>
+            <h2 class="font-display text-2xl sm:text-4xl font-extrabold text-white tracking-tight">
+              Choose Your <span class="gradient-text">K-Pop Challenge</span>
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+              Sign in once to play any quiz in the studio. Every quiz enforces one locked attempt per player and tracks its own live leaderboard.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap gap-2.5 shrink-0">
+            <button onclick="navigateTo('builder')" class="btn-primary px-5 py-3 rounded-2xl text-xs sm:text-sm font-bold text-white shadow-neon flex items-center gap-2">
+              <i class="fa-solid fa-wand-magic-sparkles"></i>
+              <span>Build New Quiz</span>
+            </button>
+            <button onclick="openExportModal()" class="px-4 py-3 rounded-2xl text-xs sm:text-sm font-semibold bg-white/10 hover:bg-white/15 text-white border border-white/10 transition flex items-center gap-2">
+              <i class="fa-brands fa-github"></i>
+              <span>Deploy to GitHub</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quiz Grid -->
+      <div class="flex items-center justify-between">
+        <h3 class="font-display text-lg sm:text-xl font-bold text-white flex items-center gap-2">
+          <i class="fa-solid fa-layer-group text-neonPink"></i>
+          Available Quizzes (<span id="hub-quiz-count">1</span>)
+        </h3>
+      </div>
+
+      <div id="quiz-hub-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <!-- Quiz cards dynamically injected here -->
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 2: ACTIVE QUIZ & PER-QUIZ LEADERBOARD VIEW                       -->
+    <!-- ===================================================================== -->
+    <section id="view-quiz-detail" class="hidden space-y-6">
+      <!-- Sub-navigation Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <button onclick="navigateTo('hub')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white/5 hover:bg-white/10 border border-white/10 text-slate-200 transition flex items-center gap-2">
+          <i class="fa-solid fa-arrow-left"></i>
+          <span>All Quizzes</span>
+        </button>
+
+        <div class="inline-flex rounded-xl bg-black/50 p-1 border border-white/10">
+          <button id="subtab-play" onclick="switchQuizSubTab('play')" class="px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-neonPink text-white shadow transition">
+            <i class="fa-solid fa-play mr-1.5"></i>Quiz & Scorecard
+          </button>
+          <button id="subtab-lb" onclick="switchQuizSubTab('lb')" class="px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:text-white transition">
+            <i class="fa-solid fa-trophy mr-1.5 text-amber-400"></i>Leaderboard (<span id="subtab-lb-count">0</span>)
+          </button>
+        </div>
+      </div>
+
+      <!-- SUB-VIEW A: QUIZ PLAY / LOCKED SCORECARD -->
+      <div id="quiz-play-panel" class="space-y-6">
+        <!-- Intro Card (Before starting) -->
+        <div id="detail-intro-card" class="glass-panel rounded-3xl overflow-hidden">
+          <div class="relative h-48 sm:h-64 w-full bg-slate-900">
+            <img id="detail-cover-img" src="" alt="Quiz Cover" class="w-full h-full object-cover" />
+            <div class="absolute inset-0 bg-gradient-to-t from-[#13101d] via-[#13101d]/50 to-transparent"></div>
+            <div class="absolute bottom-4 left-6 right-6">
+              <span id="detail-badge" class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-neonPink text-white">
+                Official Quiz
+              </span>
+              <h2 id="detail-title" class="font-display text-2xl sm:text-4xl font-extrabold text-white mt-2">Quiz Title</h2>
+            </div>
+          </div>
+
+          <div class="p-6 sm:p-8 space-y-6">
+            <p id="detail-description" class="text-sm sm:text-base text-slate-300 leading-relaxed"></p>
+
+            <div class="grid grid-cols-3 gap-3 text-center">
+              <div class="glass-card rounded-2xl p-3.5">
+                <div id="detail-q-count" class="font-display font-bold text-xl text-white">10</div>
+                <div class="text-[11px] text-slate-400 uppercase">Questions</div>
+              </div>
+              <div class="glass-card rounded-2xl p-3.5">
+                <div class="font-display font-bold text-xl text-neonPink">1x</div>
+                <div class="text-[11px] text-slate-400 uppercase">Strict Limit</div>
+              </div>
+              <div class="glass-card rounded-2xl p-3.5">
+                <div id="detail-plays-count" class="font-display font-bold text-xl text-emerald-400">0</div>
+                <div class="text-[11px] text-slate-400 uppercase">Players</div>
+              </div>
+            </div>
+
+            <div class="pt-2 flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-white/10">
+              <div class="text-xs text-slate-400">
+                Playing as <strong id="detail-playing-as" class="text-white">EVOL</strong>. Your score locks permanently upon submission.
+              </div>
+              <button onclick="beginActiveQuiz()" class="w-full sm:w-auto btn-primary px-8 py-4 rounded-2xl font-display font-bold text-base text-white shadow-neon flex items-center justify-center gap-2">
+                <span>Start Quiz Now</span>
+                <i class="fa-solid fa-bolt"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Active Runner Card -->
+        <div id="detail-runner-card" class="hidden space-y-5">
+          <div class="glass-panel rounded-2xl p-4 flex items-center justify-between gap-4">
+            <div class="flex-1 space-y-1.5">
+              <div class="flex justify-between text-xs font-semibold">
+                <span class="text-slate-300">Question <span id="run-q-idx" class="text-neonPink font-bold">1</span> of <span id="run-q-total">10</span></span>
+                <span id="run-q-cat" class="text-neonViolet uppercase">Category</span>
+              </div>
+              <div class="w-full h-2 bg-black/60 rounded-full overflow-hidden">
+                <div id="run-progress-bar" class="h-full bg-gradient-to-r from-neonPink to-neonViolet transition-all duration-300" style="width: 10%"></div>
+              </div>
+            </div>
+            <div class="px-3.5 py-2 rounded-xl bg-black/50 border border-white/10 font-mono text-sm text-white shrink-0">
+              <i class="fa-regular fa-clock text-neonPink mr-1.5"></i><span id="run-timer">00:00</span>
+            </div>
+          </div>
+
+          <div class="glass-panel rounded-3xl overflow-hidden">
+            <div class="relative w-full h-48 sm:h-64 bg-slate-950 border-b border-white/10">
+              <img id="run-q-img" src="" alt="Question Visual" class="w-full h-full object-cover" />
+              <div class="absolute inset-0 bg-gradient-to-t from-[#13101d] via-transparent to-black/25"></div>
+              <span id="run-q-caption" class="absolute bottom-3 left-4 px-3 py-1 rounded-lg bg-black/65 backdrop-blur-md border border-white/10 text-xs text-slate-200">
+                Concept Visual
+              </span>
+            </div>
+
+            <div class="p-6 sm:p-8 space-y-6">
+              <h3 id="run-q-text" class="font-display text-xl sm:text-2xl font-bold text-white leading-snug"></h3>
+              <div id="run-options-list" class="grid grid-cols-1 gap-3"></div>
+
+              <div class="pt-4 border-t border-white/10 flex items-center justify-between gap-3">
+                <button id="run-prev-btn" onclick="prevRunQuestion()" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-white/5 hover:bg-white/10 text-slate-300 disabled:opacity-30 transition">
+                  <i class="fa-solid fa-chevron-left mr-1.5"></i>Back
+                </button>
+                <button id="run-next-btn" onclick="nextRunQuestion()" class="px-6 py-2.5 rounded-xl text-sm font-bold bg-white text-slate-900 hover:bg-slate-200 transition">
+                  Next<i class="fa-solid fa-chevron-right ml-1.5"></i>
+                </button>
+                <button id="run-submit-btn" onclick="submitActiveQuiz()" class="hidden btn-primary px-6 py-2.5 rounded-xl text-sm font-bold text-white shadow-neon">
+                  <i class="fa-solid fa-lock mr-1.5"></i>Submit & Lock Score
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Locked Scorecard & Answer Breakdown -->
+        <div id="detail-locked-card" class="hidden space-y-6">
+          <div class="glass-panel rounded-3xl p-6 sm:p-8 border border-neonPink/30 relative overflow-hidden">
+            <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+              <div class="space-y-2 text-center md:text-left">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-neonPink/20 text-neonPink text-xs font-bold uppercase">
+                  <i class="fa-solid fa-lock"></i> Attempt Completed & Locked
+                </span>
+                <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-white">
+                  Scorecard: <span id="lock-quiz-title" class="gradient-text">Quiz</span>
+                </h2>
+                <p class="text-xs sm:text-sm text-slate-300">
+                  Single-attempt verified for <strong id="lock-player-name" class="text-white">Player</strong>.
+                </p>
+              </div>
+
+              <div class="flex items-center gap-4 bg-black/50 p-4 sm:p-5 rounded-2xl border border-white/10 shrink-0">
+                <div class="text-center px-2">
+                  <div class="text-3xl font-display font-extrabold text-neonPink">
+                    <span id="lock-score">0</span><span class="text-base text-slate-400">/<span id="lock-total">10</span></span>
+                  </div>
+                  <div class="text-[10px] uppercase tracking-wider text-slate-400 mt-1">Score</div>
+                </div>
+                <div class="h-10 w-px bg-white/10"></div>
+                <div class="text-center px-2">
+                  <div id="lock-time" class="text-xl font-mono font-bold text-white">00:00</div>
+                  <div class="text-[10px] uppercase tracking-wider text-slate-400 mt-1">Time</div>
+                </div>
+                <div class="h-10 w-px bg-white/10"></div>
+                <div class="text-center px-2">
+                  <div id="lock-rank" class="text-xl font-display font-bold text-amber-400">#-</div>
+                  <div class="text-[10px] uppercase tracking-wider text-slate-400 mt-1">Rank</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="mt-6 pt-5 border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
+              <button onclick="copyResultCard()" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-300 transition flex items-center gap-2">
+                <i class="fa-solid fa-copy"></i>
+                <span>Copy Result Card for Group Chat</span>
+              </button>
+
+              <button onclick="switchQuizSubTab('lb')" class="btn-primary px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white flex items-center gap-2">
+                <i class="fa-solid fa-trophy"></i>
+                <span>View Leaderboard</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Breakdown -->
+          <div class="glass-panel rounded-3xl p-6 sm:p-8 space-y-4">
+            <h3 class="font-display text-lg font-bold text-white">Answer Breakdown</h3>
+            <div id="lock-breakdown-list" class="space-y-3"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB-VIEW B: PER-QUIZ REAL-TIME LEADERBOARD -->
+      <div id="quiz-lb-panel" class="hidden glass-panel rounded-3xl p-6 sm:p-8 space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h3 class="font-display text-2xl font-extrabold text-white" id="lb-quiz-heading">Quiz Leaderboard</h3>
+            <p class="text-xs text-slate-400">Live rankings sorted by highest score, then fastest completion time.</p>
+          </div>
+          <button onclick="exportCurrentLeaderboardCSV()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-white/10 hover:bg-white/15 text-white transition self-start sm:self-center">
+            <i class="fa-solid fa-file-csv mr-1.5 text-emerald-400"></i>Export CSV
+          </button>
+        </div>
+
+        <div id="lb-podium" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+
+        <div class="overflow-x-auto rounded-2xl border border-white/10 bg-black/30">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-white/10 text-[11px] uppercase tracking-wider text-slate-400 bg-white/5">
+                <th class="py-3.5 px-4">Rank</th>
+                <th class="py-3.5 px-4">Player</th>
+                <th class="py-3.5 px-4 text-center">Score</th>
+                <th class="py-3.5 px-4 text-center">Time</th>
+                <th class="py-3.5 px-4 text-right hidden sm:table-cell">Date</th>
+              </tr>
+            </thead>
+            <tbody id="lb-table-body" class="divide-y divide-white/5 text-sm"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 3: BUILT-IN QUIZ BUILDER STUDIO                                  -->
+    <!-- ===================================================================== -->
+    <section id="view-builder" class="hidden space-y-6">
+      <div class="glass-panel rounded-3xl p-6 sm:p-8 space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/10 pb-5">
+          <div>
+            <span class="px-3 py-1 rounded-full text-xs font-bold uppercase bg-neonViolet/20 text-neonViolet border border-neonViolet/30">
+              Creator Studio
+            </span>
+            <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-white mt-2">Create a New Quiz</h2>
+            <p class="text-xs sm:text-sm text-slate-400 mt-1">
+              Build a custom quiz with photos. Publish it live to your database or export an updated <code class="text-neonPink">index.html</code> for GitHub Pages.
+            </p>
+          </div>
+          <button onclick="navigateTo('hub')" class="px-4 py-2 rounded-xl text-xs font-semibold bg-white/5 hover:bg-white/10 text-slate-300 self-start">
+            Cancel
+          </button>
+        </div>
+
+        <!-- Quiz Metadata Inputs -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="space-y-1.5">
+            <label class="text-xs font-semibold uppercase tracking-wider text-slate-300">Quiz Title *</label>
+            <input id="build-title" type="text" placeholder="e.g., Stray Kids — ATE Era Ultimate Quiz" class="w-full px-4 py-3 rounded-xl bg-black/50 border border-white/15 text-sm text-white focus:outline-none focus:border-neonPink" />
+          </div>
+
+          <div class="space-y-1.5">
+            <label class="text-xs font-semibold uppercase tracking-wider text-slate-300">Badge / Era Tag</label>
+            <input id="build-badge" type="text" placeholder="e.g., 4th Gen Special" value="Fan Challenge" class="w-full px-4 py-3 rounded-xl bg-black/50 border border-white/15 text-sm text-white focus:outline-none focus:border-neonPink" />
+          </div>
+
+          <div class="md:col-span-2 space-y-1.5">
+            <label class="text-xs font-semibold uppercase tracking-wider text-slate-300">Description *</label>
+            <textarea id="build-desc" rows="2" placeholder="Describe what this quiz covers..." class="w-full px-4 py-3 rounded-xl bg-black/50 border border-white/15 text-sm text-white focus:outline-none focus:border-neonPink"></textarea>
+          </div>
+
+          <div class="md:col-span-2 space-y-1.5">
+            <label class="text-xs font-semibold uppercase tracking-wider text-slate-300">Cover Photo (Upload or Paste URL)</label>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input id="build-cover-url" type="url" placeholder="https://example.com/cover.jpg (optional - auto-generates art if blank)" class="flex-1 px-4 py-3 rounded-xl bg-black/50 border border-white/15 text-sm text-white focus:outline-none focus:border-neonPink" />
+              <label class="px-4 py-3 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold text-white cursor-pointer flex items-center justify-center gap-2 shrink-0 transition">
+                <i class="fa-solid fa-image"></i>
+                <span>Upload Cover</span>
+                <input type="file" accept="image/*" onchange="handleBuilderCoverUpload(event)" class="hidden" />
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Questions Builder Container -->
+        <div class="space-y-4 pt-4 border-t border-white/10">
+          <div class="flex items-center justify-between">
+            <h3 class="font-display text-lg font-bold text-white">Questions (<span id="builder-q-count">1</span>)</h3>
+            <button onclick="addBuilderQuestion()" class="px-4 py-2 rounded-xl text-xs font-bold bg-neonViolet/20 text-neonViolet border border-neonViolet/40 hover:bg-neonViolet/30 transition">
+              <i class="fa-solid fa-plus mr-1.5"></i>Add Question
+            </button>
+          </div>
+
+          <div id="builder-questions-list" class="space-y-5">
+            <!-- Dynamic question editor blocks -->
+          </div>
+        </div>
+
+        <!-- Publish & Export Actions -->
+        <div class="pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-end gap-3">
+          <button onclick="publishNewQuiz(false)" class="w-full sm:w-auto btn-primary px-6 py-3.5 rounded-2xl text-sm font-bold text-white shadow-neon flex items-center justify-center gap-2">
+            <i class="fa-solid fa-rocket"></i>
+            <span>Publish Quiz Live</span>
+          </button>
+          <button onclick="publishNewQuiz(true)" class="w-full sm:w-auto px-6 py-3.5 rounded-2xl text-sm font-bold bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-300 transition flex items-center justify-center gap-2">
+            <i class="fa-solid fa-file-code"></i>
+            <span>Publish & Export index.html</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 1: ADD TO HOME SCREEN (iOS & ANDROID PWA GUIDE)                 -->
+  <!-- ===================================================================== -->
+  <div id="pwa-install-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-panel rounded-3xl max-w-md w-full border border-white/15 shadow-2xl overflow-hidden">
+      <div class="p-5 border-b border-white/10 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-neonPink to-neonViolet flex items-center justify-center font-display font-bold text-white">
+            X
+          </div>
+          <div>
+            <h3 class="font-display text-lg font-bold text-white">Add to Home Screen</h3>
+            <p class="text-[11px] text-slate-400">Launch EVOL Studio full-screen like a native app</p>
+          </div>
+        </div>
+        <button onclick="closePWAModal()" class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/15 text-slate-300 flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4 text-sm text-slate-200">
+        <div class="glass-card rounded-2xl p-4 space-y-2">
+          <div class="font-bold text-white flex items-center gap-2">
+            <i class="fa-brands fa-apple text-lg text-slate-200"></i> iPhone / iPad (Safari)
+          </div>
+          <ol class="text-xs text-slate-300 space-y-1.5 list-decimal list-inside">
+            <li>Tap the <strong>Share</strong> icon (<i class="fa-solid fa-arrow-up-from-bracket text-neonCyan"></i>) at the bottom of Safari.</li>
+            <li>Scroll down and tap <strong>Add to Home Screen</strong> (<i class="fa-regular fa-square-plus"></i>).</li>
+            <li>Tap <strong>Add</strong> in the top-right corner.</li>
+          </ol>
+        </div>
+
+        <div class="glass-card rounded-2xl p-4 space-y-2">
+          <div class="font-bold text-white flex items-center gap-2">
+            <i class="fa-brands fa-android text-lg text-emerald-400"></i> Android (Chrome / Edge)
+          </div>
+          <ol class="text-xs text-slate-300 space-y-1.5 list-decimal list-inside">
+            <li>Tap the <strong>Menu</strong> icon (<i class="fa-solid fa-ellipsis-vertical"></i>) in the top-right corner.</li>
+            <li>Tap <strong>Install app</strong> or <strong>Add to Home screen</strong>.</li>
+            <li>Confirm to place the EVOL Studio icon on your home screen.</li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="p-4 border-t border-white/10 bg-black/30 text-right">
+        <button onclick="closePWAModal()" class="btn-primary px-5 py-2 rounded-xl text-xs font-bold text-white">Got It</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 2: EDIT PLAYER NICKNAME                                         -->
+  <!-- ===================================================================== -->
+  <div id="profile-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-panel rounded-3xl max-w-md w-full border border-white/15 shadow-2xl overflow-hidden">
+      <div class="p-5 border-b border-white/10 flex items-center justify-between">
+        <h3 class="font-display text-lg font-bold text-white">Your EVOL Studio Profile</h3>
+        <button onclick="closeProfileModal()" class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/15 text-slate-300 flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="p-5 space-y-4">
+        <p class="text-xs text-slate-400">Your nickname carries across all quizzes and leaderboards on this site.</p>
+        <div class="space-y-1.5">
+          <label class="text-xs font-semibold uppercase text-slate-300">Display Nickname</label>
+          <input id="profile-nickname-input" type="text" maxlength="24" placeholder="Enter your fandom name..." class="w-full px-4 py-3 rounded-xl bg-black/50 border border-white/15 text-sm text-white focus:outline-none focus:border-neonPink" />
+        </div>
+        <button onclick="savePlayerNickname()" class="w-full btn-primary py-3 rounded-xl font-bold text-sm text-white">
+          Save Profile Name
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 3: EXPORT FOR GITHUB PAGES & DATA BACKUPS                       -->
+  <!-- ===================================================================== -->
+  <div id="export-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-panel rounded-3xl max-w-lg w-full border border-white/15 shadow-2xl overflow-hidden">
+      <div class="p-5 border-b border-white/10 flex items-center justify-between">
+        <div>
+          <h3 class="font-display text-lg font-bold text-white">GitHub Pages & Data Export</h3>
+          <p class="text-xs text-slate-400">Download standalone files to host or back up your quizzes.</p>
+        </div>
+        <button onclick="closeExportModal()" class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/15 text-slate-300 flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-3">
+        <button onclick="exportStandaloneHTML()" class="w-full glass-card p-4 rounded-2xl text-left flex items-center justify-between group border-neonPink/30">
+          <div class="flex items-center gap-3.5">
+            <div class="w-10 h-10 rounded-xl bg-neonPink/20 text-neonPink flex items-center justify-center text-lg shrink-0">
+              <i class="fa-brands fa-github"></i>
+            </div>
+            <div>
+              <div class="font-bold text-sm text-white group-hover:text-neonPink transition">Export Updated Website (index.html)</div>
+              <div class="text-xs text-slate-400">Includes all your quizzes & custom photos baked into one file ready for GitHub Pages</div>
+            </div>
+          </div>
+          <i class="fa-solid fa-download text-slate-400 group-hover:text-white"></i>
+        </button>
+
+        <button onclick="exportAllQuizzesJSON()" class="w-full glass-card p-4 rounded-2xl text-left flex items-center justify-between group">
+          <div class="flex items-center gap-3.5">
+            <div class="w-10 h-10 rounded-xl bg-neonViolet/20 text-neonViolet flex items-center justify-center text-lg shrink-0">
+              <i class="fa-solid fa-file-code"></i>
+            </div>
+            <div>
+              <div class="font-bold text-sm text-white group-hover:text-neonViolet transition">Export Quiz Pack (JSON)</div>
+              <div class="text-xs text-slate-400">Save a backup of all quizzes, answers & custom photos</div>
+            </div>
+          </div>
+          <i class="fa-solid fa-download text-slate-400 group-hover:text-white"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase & Application Script -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getAuth,
+      signInAnonymously,
+      signInWithCustomToken,
+      GoogleAuthProvider,
+      linkWithPopup,
+      signInWithPopup,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc,
+      onSnapshot,
+      collection,
+      addDoc,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // =========================================================================
+    // 1. PWA DYNAMIC MANIFEST & APPLE TOUCH ICON SETUP (Add to Home Screen)
+    // =========================================================================
+    function initPWAManifest() {
+      const iconSVG = `
+        <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+          <defs>
+            <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#ff2a85"/>
+              <stop offset="50%" stop-color="#9d4edd"/>
+              <stop offset="100%" stop-color="#06b6d4"/>
+            </linearGradient>
+          </defs>
+          <rect width="512" height="512" rx="112" fill="#09070e"/>
+          <rect x="24" y="24" width="464" height="464" rx="96" fill="url(#g)" opacity="0.22"/>
+          <text x="256" y="315" fill="#ffffff" font-family="Arial, sans-serif" font-size="240" font-weight="900" text-anchor="middle">X</text>
+          <text x="256" y="420" fill="#ff2a85" font-family="Arial, sans-serif" font-size="44" font-weight="bold" letter-spacing="8" text-anchor="middle">EVOL</text>
+        </svg>
+      `;
+      const iconDataURI = `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(iconSVG)}`;
+
+      const appleIconLink = document.getElementById('apple-touch-icon-link');
+      if (appleIconLink) appleIconLink.href = iconDataURI;
+
+      const manifestObj = {
+        name: "EVOL Quiz Studio — K-Pop Quiz Hub",
+        short_name: "EVOL Studio",
+        description: "Interactive K-Pop Quizzes, Single-Attempt Leaderboards & Live Alerts",
+        start_url: "./",
+        display: "standalone",
+        background_color: "#09070e",
+        theme_color: "#09070e",
+        orientation: "portrait-primary",
+        icons: [
+          {
+            src: iconDataURI,
+            sizes: "512x512",
+            type: "image/svg+xml",
+            purpose: "any maskable"
+          }
+        ]
+      };
+
+      const manifestDataURI = `data:application/manifest+json;charset=UTF-8,${encodeURIComponent(JSON.stringify(manifestObj))}`;
+      const manifestLink = document.getElementById('pwa-manifest-link');
+      if (manifestLink) manifestLink.href = manifestDataURI;
+    }
+
+    let deferredInstallPrompt = null;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const btn = document.getElementById('install-pwa-btn');
+      if (btn) {
+        btn.classList.add('animate-pulse');
+      }
+    });
+
+    window.triggerPWAInstall = async function () {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const { outcome } = await deferredInstallPrompt.userChoice;
+        if (outcome === 'accepted') {
+          showToast('Installing EVOL Studio to your home screen!', 'success');
+        }
+        deferredInstallPrompt = null;
+      } else {
+        document.getElementById('pwa-install-modal').classList.remove('hidden');
+      }
+    };
+
+    window.closePWAModal = function () {
+      document.getElementById('pwa-install-modal').classList.add('hidden');
+    };
+
+    // =========================================================================
+    // 2. CONCEPT ART GENERATOR & PRE-LOADED FLAGSHIP XLOV QUIZ
+    // =========================================================================
+    function createConceptArtSVG(title, subtitle, accent1 = '#ff2a85', accent2 = '#9d4edd') {
+      const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg" width="900" height="400" viewBox="0 0 900 400">
+          <defs>
+            <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#0d0917"/>
+              <stop offset="50%" stop-color="#1a112e"/>
+              <stop offset="100%" stop-color="#09070e"/>
+            </linearGradient>
+            <linearGradient id="glow" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="${accent1}"/>
+              <stop offset="100%" stop-color="${accent2}"/>
+            </linearGradient>
+          </defs>
+          <rect width="900" height="400" fill="url(#bg)"/>
+          <circle cx="160" cy="90" r="180" fill="${accent1}" opacity="0.18"/>
+          <circle cx="760" cy="310" r="210" fill="${accent2}" opacity="0.20"/>
+          <rect x="310" y="72" width="280" height="32" rx="16" fill="rgba(255,255,255,0.06)" stroke="url(#glow)" stroke-width="1.5"/>
+          <text x="450" y="93" fill="#f8fafc" font-family="Arial, sans-serif" font-size="13" font-weight="bold" letter-spacing="4" text-anchor="middle">EVOL QUIZ STUDIO</text>
+          <text x="450" y="210" fill="#ffffff" font-family="Arial, sans-serif" font-size="48" font-weight="900" letter-spacing="2" text-anchor="middle">${title}</text>
+          <text x="450" y="255" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="19" font-weight="500" letter-spacing="2" text-anchor="middle">${subtitle}</text>
+          <line x1="360" y1="290" x2="540" y2="290" stroke="url(#glow)" stroke-width="4" stroke-linecap="round"/>
+        </svg>
+      `;
+      return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
+    }
+
+    // Embedded Quizzes Seed (Updated automatically when exported as standalone index.html)
+    /* __EMBEDDED_QUIZZES_START__ */
+    const EMBEDDED_QUIZZES = [
+      {
+        id: "xlov-official-evol-quiz",
+        title: "XLOV — EVOL Official Quiz",
+        badge: "Flagship Edition",
+        description: "Test your EVOL knowledge across 10 verified questions covering Wumuti, Rui, Hyun, and Haru—from debut I'mma Be to I ONE, UXLXVE, I,God, and i=!.",
+        coverImage: createConceptArtSVG("XLOV • EVOL", "WUMUTI • RUI • HYUN • HARU", "#ff2a85", "#9d4edd"),
+        createdAtISO: "2026-01-01T00:00:00.000Z",
+        questions: [
+          {
+            category: "Debut Era",
+            question: "When did XLOV officially debut, and what was their debut single album?",
+            options: [
+              "January 7, 2025 — I'mma Be",
+              "June 13, 2025 — I ONE",
+              "November 5, 2025 — UXLXVE",
+              "May 27, 2026 — I,God"
+            ],
+            correctIndex: 0,
+            explanation: "XLOV officially debuted on January 7, 2025 with their debut single album 'I'mma Be'.",
+            imageCaption: "Debut Single Album • I'mma Be (Jan 7, 2025)",
+            image: createConceptArtSVG("I'MMA BE", "OFFICIAL DEBUT • JAN 7, 2025", "#ff2a85", "#9d4edd")
+          },
+          {
+            category: "Fandom Identity",
+            question: "What is the official name of XLOV's fanbase (which mirrors the group's name)?",
+            options: ["LOV", "EVOL", "UXLXVE", "X-LOVERS"],
+            correctIndex: 1,
+            explanation: "XLOV's official fandom name is EVOL ('LOVE' spelled backward).",
+            imageCaption: "Official Fandom • EVOL",
+            image: createConceptArtSVG("EVOL", "OFFICIAL FANDOM IDENTITY", "#c77dff", "#ff2a85")
+          },
+          {
+            category: "Members & Lineup",
+            question: "Who are the four members of XLOV?",
+            options: [
+              "Wumuti, Rui, Hyun, and Haru",
+              "Wumuti, Keita, Hyun, and Haruto",
+              "Rui, Jay, Hyun, and Seowon",
+              "Wumuti, Rui, Taerae, and Haru"
+            ],
+            correctIndex: 0,
+            explanation: "XLOV consists of four members: Wumuti, Rui, Hyun, and Haru.",
+            imageCaption: "4-Member Lineup • Wumuti, Rui, Hyun, Haru",
+            image: createConceptArtSVG("XLOV 4", "WUMUTI • RUI • HYUN • HARU", "#ff2a85", "#38bdf8")
+          },
+          {
+            category: "Member Roles",
+            question: "Which member serves as the leader of XLOV?",
+            options: ["Rui", "Hyun", "Wumuti", "Haru"],
+            correctIndex: 2,
+            explanation: "Wumuti is the leader of XLOV.",
+            imageCaption: "Leader Spotlight • Wumuti",
+            image: createConceptArtSVG("WUMUTI", "LEADER • VOCALIST", "#ff2a85", "#f59e0b")
+          },
+          {
+            category: "Discography • I ONE",
+            question: "Which two tracks are featured on XLOV's second single album 'I ONE'?",
+            options: [
+              "\"1&Only\" and \"Bizness\"",
+              "\"Rizz\" and \"Biii:-P\"",
+              "\"Serve\" and \"Masterpiece\"",
+              "\"Hush\" and \"Tooth Gem Chiwawa\""
+            ],
+            correctIndex: 0,
+            explanation: "'I ONE' features the title track '1&Only' alongside the B-side 'Bizness'.",
+            imageCaption: "Single Album • I ONE",
+            image: createConceptArtSVG("I ONE", "1&ONLY • BIZNESS", "#9d4edd", "#ec4899")
+          },
+          {
+            category: "Discography • UXLXVE",
+            question: "Which energetic pairing of songs was released on XLOV's 'UXLXVE' release?",
+            options: [
+              "\"Serve\" and \"Masterpiece\"",
+              "\"Rizz\" and \"Biii:-P\"",
+              "\"1&Only\" and \"Bizness\"",
+              "\"All Tied Up\" and \"Hush\""
+            ],
+            correctIndex: 1,
+            explanation: "'UXLXVE' features the standout tracks 'Rizz' and 'Biii:-P'.",
+            imageCaption: "Album Concept • UXLXVE",
+            image: createConceptArtSVG("UXLXVE", "RIZZ • BIII:-P", "#f43f5e", "#8b5cf6")
+          },
+          {
+            category: "Discography • I,God",
+            question: "Which tracks headline XLOV's May 2026 release 'I,God'?",
+            options: [
+              "\"1&Only\" and \"Bizness\"",
+              "\"Rizz\" and \"Biii:-P\"",
+              "\"Serve\" and \"Masterpiece\"",
+              "\"I'mma Be\" and \"Hush\""
+            ],
+            correctIndex: 2,
+            explanation: "XLOV's 'I,God' era features the tracks 'Serve' and 'Masterpiece'.",
+            imageCaption: "2026 Concept Era • I,God",
+            image: createConceptArtSVG("I,GOD", "SERVE • MASTERPIECE", "#eab308", "#a855f7")
+          },
+          {
+            category: "Mini Album • i=!",
+            question: "Which two title tracks led XLOV's October 2026 mini album 'i=!'?",
+            options: [
+              "\"Rizz\" and \"Biii:-P\"",
+              "\"Serve\" and \"Masterpiece\"",
+              "\"1&Only\" and \"Bizness\"",
+              "\"Hush\" and \"Tooth Gem Chiwawa\""
+            ],
+            correctIndex: 3,
+            explanation: "XLOV's October 2026 mini album 'i=!' was led by double title tracks 'Hush' and 'Tooth Gem Chiwawa'.",
+            imageCaption: "Mini Album • i=! (Oct 2026)",
+            image: createConceptArtSVG("i=!", "HUSH • TOOTH GEM CHIWAWA", "#ff2a85", "#06b6d4")
+          },
+          {
+            category: "Unit Tracks • i=!",
+            question: "Which XLOV unit duo performs the track 'All Tied Up' on the mini album 'i=!'?",
+            options: ["Rui and Haru", "Wumuti and Hyun", "Wumuti and Rui", "Hyun and Haru"],
+            correctIndex: 0,
+            explanation: "'All Tied Up' on 'i=!' is performed by the unit pairing of Rui and Haru.",
+            imageCaption: "Unit Track • All Tied Up",
+            image: createConceptArtSVG("ALL TIED UP", "RUI & HARU UNIT TRACK", "#ec4899", "#6366f1")
+          },
+          {
+            category: "Maknae Line",
+            question: "Who is the youngest member (maknae) of XLOV?",
+            options: ["Wumuti", "Rui", "Hyun", "Haru"],
+            correctIndex: 3,
+            explanation: "Haru (born February 2006) is the youngest member of XLOV.",
+            imageCaption: "Maknae Spotlight • Haru",
+            image: createConceptArtSVG("HARU", "MAIN DANCER • MAKNAE", "#a855f7", "#ff2a85")
+          }
+        ]
+      }
+    ];
+    /* __EMBEDDED_QUIZZES_END__ */
+
+    // =========================================================================
+    // 3. APPLICATION STATE & FIREBASE SETUP
+    // =========================================================================
+    let allQuizzes = [...EMBEDDED_QUIZZES];
+    let allSubmissions = []; // All submissions across quizzes for live hub stats & leaderboards
+    let liveNotifications = [];
+    let unreadNotifCount = 0;
+    let initialNotifSnapshotDone = false;
+
+    let currentUser = null;
+    let playerNickname = '';
+    let db = null;
+    let auth = null;
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+
+    // Active quiz runtime state
+    let selectedQuiz = null;
+    let activeAnswers = [];
+    let currentQIdx = 0;
+    let quizStartTimestamp = null;
+    let runTimerInterval = null;
+
+    // Quiz Builder draft state
+    let builderCoverDataURI = '';
+    let builderQuestions = [];
+
+    async function initApp() {
+      initPWAManifest();
+      resetBuilderForm();
+      renderQuizHub();
+
+      try {
+        if (typeof __firebase_config === 'undefined') {
+          showToast('Offline preview mode: quizzes work locally; connect Firebase for live sync.', 'info');
+          return;
+        }
+
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+
+        // RULE 3: Authenticate FIRST before any Firestore queries
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+
+        onAuthStateChanged(auth, async (user) => {
+          if (user) {
+            currentUser = user;
+            await loadOrInitUserProfile(user);
+            subscribeToQuizzes();
+            subscribeToSubmissions();
+            subscribeToNotifications();
+          }
+        });
+      } catch (err) {
+        console.error('Initialization error:', err);
+        showToast('Connection notice: ' + err.message, 'warning');
+      }
+    }
+
+    // =========================================================================
+    // 4. ONE-TIME PROFILE & GOOGLE ACCOUNT LINKING
+    // =========================================================================
+    async function loadOrInitUserProfile(user) {
+      document.getElementById('profile-uid-display').textContent = user.uid;
+      const defaultName = user.displayName || `EVOL_${user.uid.slice(0, 5).toUpperCase()}`;
+      playerNickname = defaultName;
+
+      if (user.displayName) {
+        const gBtn = document.getElementById('google-link-btn');
+        gBtn.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-600"></i><span>Google Linked</span>`;
+        gBtn.disabled = true;
+        gBtn.classList.add('opacity-75', 'cursor-default');
+      }
+
+      if (db) {
+        try {
+          const profileRef = doc(db, 'artifacts', appId, 'users', user.uid, 'profile', 'info');
+          const snap = await getDoc(profileRef);
+          if (snap.exists() && snap.data().nickname) {
+            playerNickname = snap.data().nickname;
+          } else {
+            await setDoc(profileRef, { nickname: playerNickname, updatedAt: new Date().toISOString() }, { merge: true });
+          }
+        } catch (e) {
+          console.warn('Profile fetch fallback:', e);
+        }
+      }
+
+      updateProfileBannerUI();
+    }
+
+    function updateProfileBannerUI() {
+      document.getElementById('profile-name-display').textContent = playerNickname;
+      document.getElementById('profile-avatar').textContent = playerNickname.slice(0, 2).toUpperCase();
+      document.getElementById('detail-playing-as').textContent = playerNickname;
+
+      if (currentUser) {
+        const myCompleted = allSubmissions.filter((s) => s.uid === currentUser.uid).length;
+        document.getElementById('completed-count-badge').textContent = `${myCompleted} Quiz${myCompleted === 1 ? '' : 'zes'} Completed`;
+      }
+    }
+
+    window.openProfileModal = function () {
+      document.getElementById('profile-nickname-input').value = playerNickname;
+      document.getElementById('profile-modal').classList.remove('hidden');
+    };
+
+    window.closeProfileModal = function () {
+      document.getElementById('profile-modal').classList.add('hidden');
+    };
+
+    window.savePlayerNickname = async function () {
+      const val = document.getElementById('profile-nickname-input').value.trim();
+      if (!val) {
+        showToast('Please enter a nickname.', 'warning');
+        return;
+      }
+      playerNickname = val;
+      updateProfileBannerUI();
+      closeProfileModal();
+
+      if (db && currentUser) {
+        try {
+          const profileRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'profile', 'info');
+          await setDoc(profileRef, { nickname: playerNickname, updatedAt: new Date().toISOString() }, { merge: true });
+          showToast('Profile nickname updated across all quizzes!', 'success');
+        } catch (err) {
+          showToast('Saved locally: ' + err.message, 'warning');
+        }
+      }
+    };
+
+    window.linkGoogleAccount = async function () {
+      if (!auth) return;
+      const provider = new GoogleAuthProvider();
+      try {
+        if (auth.currentUser && auth.currentUser.isAnonymous) {
+          const res = await linkWithPopup(auth.currentUser, provider);
+          currentUser = res.user;
+          await loadOrInitUserProfile(currentUser);
+          renderQuizHub();
+          showToast('Google account linked! Your progress is saved across devices.', 'success');
+        } else {
+          const res = await signInWithPopup(auth, provider);
+          currentUser = res.user;
+          await loadOrInitUserProfile(currentUser);
+          renderQuizHub();
+          showToast('Signed in with Google!', 'success');
+        }
+      } catch (err) {
+        if (err.code === 'auth/credential-already-in-use') {
+          try {
+            const res = await signInWithPopup(auth, provider);
+            currentUser = res.user;
+            await loadOrInitUserProfile(currentUser);
+            renderQuizHub();
+            showToast('Switched to your existing Google account.', 'info');
+          } catch (e2) {
+            showToast('Sign-in cancelled.', 'warning');
+          }
+        } else {
+          showToast('Google Sign-In note: ' + err.message, 'warning');
+        }
+      }
+    };
+
+    // =========================================================================
+    // 5. FIRESTORE REAL-TIME LISTENERS (QUIZZES, SUBMISSIONS, NOTIFICATIONS)
+    // =========================================================================
+    function subscribeToQuizzes() {
+      if (!db || !currentUser) return;
+      // RULE 1 & RULE 2: Simple public collection query, merge with embedded quizzes
+      const quizzesCol = collection(db, 'artifacts', appId, 'public', 'data', 'studio_quizzes');
+      onSnapshot(
+        quizzesCol,
+        (snapshot) => {
+          const remoteMap = new Map();
+          EMBEDDED_QUIZZES.forEach((q) => remoteMap.set(q.id, q));
+          snapshot.forEach((docSnap) => {
+            remoteMap.set(docSnap.id, { id: docSnap.id, ...docSnap.data() });
+          });
+
+          allQuizzes = Array.from(remoteMap.values()).sort((a, b) => {
+            return new Date(b.createdAtISO || 0) - new Date(a.createdAtISO || 0);
+          });
+
+          renderQuizHub();
+        },
+        (error) => {
+          console.error('Quizzes listener error:', error);
+        }
+      );
+    }
+
+    function subscribeToSubmissions() {
+      if (!db || !currentUser) return;
+      const subsCol = collection(db, 'artifacts', appId, 'public', 'data', 'studio_submissions');
+      onSnapshot(
+        subsCol,
+        (snapshot) => {
+          const list = [];
+          snapshot.forEach((docSnap) => {
+            list.push({ docId: docSnap.id, ...docSnap.data() });
+          });
+          allSubmissions = list;
+          updateProfileBannerUI();
+          renderQuizHub();
+
+          if (selectedQuiz) {
+            renderSelectedQuizLeaderboard();
+            const myAttempt = getMySubmissionForQuiz(selectedQuiz.id);
+            if (myAttempt && !document.getElementById('detail-locked-card').classList.contains('hidden')) {
+              updateLockedRankDisplay(selectedQuiz.id);
+            }
+          }
+        },
+        (error) => {
+          console.error('Submissions listener error:', error);
+        }
+      );
+    }
+
+    function subscribeToNotifications() {
+      if (!db || !currentUser) return;
+      const notifCol = collection(db, 'artifacts', appId, 'public', 'data', 'studio_notifications');
+      onSnapshot(
+        notifCol,
+        (snapshot) => {
+          const items = [];
+          snapshot.forEach((docSnap) => {
+            items.push({ id: docSnap.id, ...docSnap.data() });
+          });
+
+          items.sort((a, b) => new Date(b.createdAtISO || 0) - new Date(a.createdAtISO || 0));
+          const latest = items.slice(0, 20);
+
+          if (initialNotifSnapshotDone && latest.length > 0) {
+            const newest = latest[0];
+            const alreadyHad = liveNotifications.some((n) => n.id === newest.id);
+            if (!alreadyHad && newest.actorUid !== currentUser.uid) {
+              unreadNotifCount++;
+              showToast(newest.message, 'info');
+              fireNativeBrowserNotification('EVOL Quiz Studio', newest.message);
+            }
+          }
+
+          liveNotifications = latest;
+          initialNotifSnapshotDone = true;
+          renderNotificationsDropdown();
+        },
+        (error) => {
+          console.error('Notifications listener error:', error);
+        }
+      );
+    }
+
+    async function broadcastNotification(message, type = 'event') {
+      if (!db || !currentUser) return;
+      try {
+        const notifCol = collection(db, 'artifacts', appId, 'public', 'data', 'studio_notifications');
+        await addDoc(notifCol, {
+          message,
+          type,
+          actorUid: currentUser.uid,
+          createdAtISO: new Date().toISOString(),
+          createdAt: serverTimestamp()
+        });
+      } catch (e) {
+        console.warn('Notification broadcast skipped:', e);
+      }
+    }
+
+    // Browser Push Notifications Permission & Firing
+    window.requestBrowserNotifications = async function () {
+      if (!('Notification' in window)) {
+        showToast('This browser does not support desktop/mobile push alerts.', 'warning');
+        return;
+      }
+      const permission = await Notification.requestPermission();
+      const btn = document.getElementById('browser-push-btn');
+      if (permission === 'granted') {
+        btn.innerHTML = `<i class="fa-solid fa-check mr-1"></i>Alerts Active`;
+        btn.className = 'px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
+        showToast('Live browser alerts enabled!', 'success');
+        fireNativeBrowserNotification('EVOL Quiz Studio', 'Live notifications are now turned on!');
+      } else {
+        showToast('Notification permission was denied in browser settings.', 'warning');
+      }
+    };
+
+    function fireNativeBrowserNotification(title, body) {
+      if ('Notification' in window && Notification.permission === 'granted') {
+        try {
+          new Notification(title, { body });
+        } catch (e) {
+          // Fallback silently if mobile browser restricts direct constructor
+        }
+      }
+    }
+
+    window.toggleNotificationsPanel = function () {
+      const panel = document.getElementById('notif-dropdown');
+      panel.classList.toggle('hidden');
+      if (!panel.classList.contains('hidden')) {
+        unreadNotifCount = 0;
+        updateNotifBadge();
+      }
+    };
+
+    window.markNotificationsRead = function () {
+      unreadNotifCount = 0;
+      updateNotifBadge();
+      document.getElementById('notif-dropdown').classList.add('hidden');
+    };
+
+    function updateNotifBadge() {
+      const badge = document.getElementById('notif-badge');
+      if (unreadNotifCount > 0) {
+        badge.textContent = unreadNotifCount > 9 ? '9+' : unreadNotifCount;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    function renderNotificationsDropdown() {
+      updateNotifBadge();
+      const listEl = document.getElementById('notif-list');
+      if (liveNotifications.length === 0) {
+        listEl.innerHTML = `<div class="p-6 text-center text-xs text-slate-400">No live notifications yet. Play a quiz or publish one to trigger live alerts!</div>`;
+        return;
+      }
+
+      listEl.innerHTML = liveNotifications
+        .map((n) => {
+          const timeStr = n.createdAtISO ? new Date(n.createdAtISO).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
+          return `
+            <div class="p-3.5 hover:bg-white/5 transition flex items-start gap-3">
+              <div class="w-8 h-8 rounded-full bg-neonPink/20 text-neonPink flex items-center justify-center text-xs shrink-0 mt-0.5">
+                <i class="fa-solid ${n.type === 'new_quiz' ? 'fa-wand-magic-sparkles' : 'fa-trophy'}"></i>
+              </div>
+              <div class="flex-1 min-w-0">
+                <p class="text-xs text-slate-200 leading-snug">${escapeHTML(n.message)}</p>
+                <span class="text-[10px] text-slate-500 mt-1 block">${timeStr}</span>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    // =========================================================================
+    // 6. MULTI-QUIZ HUB RENDERING
+    // =========================================================================
+    function getMySubmissionForQuiz(quizId) {
+      if (!currentUser) return null;
+      return allSubmissions.find((s) => s.quizId === quizId && s.uid === currentUser.uid) || null;
+    }
+
+    function getSubmissionsForQuiz(quizId) {
+      return allSubmissions
+        .filter((s) => s.quizId === quizId)
+        .sort((a, b) => {
+          if ((b.score || 0) !== (a.score || 0)) return (b.score || 0) - (a.score || 0);
+          return (a.timeSeconds || 99999) - (b.timeSeconds || 99999);
+        });
+    }
+
+    function renderQuizHub() {
+      const grid = document.getElementById('quiz-hub-grid');
+      document.getElementById('hub-quiz-count').textContent = allQuizzes.length;
+
+      grid.innerHTML = allQuizzes
+        .map((quiz) => {
+          const subs = getSubmissionsForQuiz(quiz.id);
+          const mySub = getMySubmissionForQuiz(quiz.id);
+          const qCount = (quiz.questions || []).length;
+
+          return `
+            <div class="glass-card rounded-3xl overflow-hidden flex flex-col justify-between group">
+              <div>
+                <div class="relative h-44 w-full bg-slate-900 overflow-hidden">
+                  <img src="${quiz.coverImage}" alt="${escapeHTML(quiz.title)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
+                  <div class="absolute inset-0 bg-gradient-to-t from-[#13101d] via-transparent to-black/30"></div>
+                  <div class="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
+                    <span class="px-2.5 py-1 rounded-lg bg-black/65 backdrop-blur-md border border-white/10 text-[11px] font-bold text-white">
+                      ${escapeHTML(quiz.badge || 'Quiz')}
+                    </span>
+                    ${
+                      mySub
+                        ? `<span class="px-2.5 py-1 rounded-lg bg-emerald-500/90 text-slate-950 text-[11px] font-extrabold shadow">
+                            <i class="fa-solid fa-check mr-1"></i>${mySub.score}/${qCount}
+                          </span>`
+                        : `<span class="px-2.5 py-1 rounded-lg bg-neonPink/90 text-white text-[11px] font-bold shadow">
+                            1 Attempt Open
+                          </span>`
+                    }
+                  </div>
+                </div>
+
+                <div class="p-5 space-y-2">
+                  <h4 class="font-display text-lg font-bold text-white line-clamp-1">${escapeHTML(quiz.title)}</h4>
+                  <p class="text-xs text-slate-400 line-clamp-2 leading-relaxed">${escapeHTML(quiz.description)}</p>
+                </div>
+              </div>
+
+              <div class="px-5 pb-5 pt-2 space-y-3">
+                <div class="flex items-center justify-between text-xs text-slate-400 border-t border-white/10 pt-3">
+                  <span><i class="fa-solid fa-circle-question text-neonViolet mr-1"></i>${qCount} Questions</span>
+                  <span><i class="fa-solid fa-users text-neonPink mr-1"></i>${subs.length} Played</span>
+                </div>
+
+                <div class="flex items-center gap-2">
+                  <button onclick="openQuizDetail('${quiz.id}', 'play')" class="flex-1 py-2.5 px-4 rounded-xl text-xs font-bold transition ${
+                    mySub
+                      ? 'bg-white/10 hover:bg-white/15 text-white'
+                      : 'btn-primary text-white shadow-neon'
+                  }">
+                    ${mySub ? '<i class="fa-solid fa-eye mr-1.5"></i>View Scorecard' : '<i class="fa-solid fa-play mr-1.5"></i>Play Quiz'}
+                  </button>
+                  <button onclick="openQuizDetail('${quiz.id}', 'lb')" class="py-2.5 px-3.5 rounded-xl text-xs font-semibold bg-white/5 hover:bg-white/10 border border-white/10 text-amber-400 transition" title="Leaderboard">
+                    <i class="fa-solid fa-trophy"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    // =========================================================================
+    // 7. QUIZ DETAIL, SINGLE-ATTEMPT LOCK & ACTIVE GAMEPLAY
+    // =========================================================================
+    window.openQuizDetail = function (quizId, initialSubTab = 'play') {
+      const quiz = allQuizzes.find((q) => q.id === quizId);
+      if (!quiz) return;
+      selectedQuiz = quiz;
+
+      navigateTo('quiz-detail');
+      switchQuizSubTab(initialSubTab);
+
+      const mySub = getMySubmissionForQuiz(quiz.id);
+      const subs = getSubmissionsForQuiz(quiz.id);
+      document.getElementById('subtab-lb-count').textContent = subs.length;
+
+      if (mySub) {
+        showLockedQuizScorecard(quiz, mySub);
+      } else {
+        document.getElementById('detail-locked-card').classList.add('hidden');
+        document.getElementById('detail-runner-card').classList.add('hidden');
+        document.getElementById('detail-intro-card').classList.remove('hidden');
+
+        document.getElementById('detail-cover-img').src = quiz.coverImage;
+        document.getElementById('detail-badge').textContent = quiz.badge || 'Official Quiz';
+        document.getElementById('detail-title').textContent = quiz.title;
+        document.getElementById('detail-description').textContent = quiz.description;
+        document.getElementById('detail-q-count').textContent = quiz.questions.length;
+        document.getElementById('detail-plays-count').textContent = subs.length;
+        document.getElementById('detail-playing-as').textContent = playerNickname;
+      }
+
+      renderSelectedQuizLeaderboard();
+    };
+
+    window.switchQuizSubTab = function (tab) {
+      const playPanel = document.getElementById('quiz-play-panel');
+      const lbPanel = document.getElementById('quiz-lb-panel');
+      const tabPlay = document.getElementById('subtab-play');
+      const tabLb = document.getElementById('subtab-lb');
+
+      if (tab === 'lb') {
+        playPanel.classList.add('hidden');
+        lbPanel.classList.remove('hidden');
+        tabLb.className = 'px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-neonPink text-white shadow transition';
+        tabPlay.className = 'px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:text-white transition';
+        renderSelectedQuizLeaderboard();
+      } else {
+        lbPanel.classList.add('hidden');
+        playPanel.classList.remove('hidden');
+        tabPlay.className = 'px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-neonPink text-white shadow transition';
+        tabLb.className = 'px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:text-white transition';
+      }
+    };
+
+    window.beginActiveQuiz = function () {
+      if (!selectedQuiz) return;
+      const existing = getMySubmissionForQuiz(selectedQuiz.id);
+      if (existing) {
+        showLockedQuizScorecard(selectedQuiz, existing);
+        return;
+      }
+
+      currentQIdx = 0;
+      activeAnswers = new Array(selectedQuiz.questions.length).fill(null);
+      quizStartTimestamp = Date.now();
+
+      document.getElementById('detail-intro-card').classList.add('hidden');
+      document.getElementById('detail-locked-card').classList.add('hidden');
+      document.getElementById('detail-runner-card').classList.remove('hidden');
+
+      if (runTimerInterval) clearInterval(runTimerInterval);
+      runTimerInterval = setInterval(() => {
+        const sec = Math.floor((Date.now() - quizStartTimestamp) / 1000);
+        document.getElementById('run-timer').textContent = formatSeconds(sec);
+      }, 1000);
+
+      renderRunQuestion();
+    };
+
+    function renderRunQuestion() {
+      const q = selectedQuiz.questions[currentQIdx];
+      const total = selectedQuiz.questions.length;
+
+      document.getElementById('run-q-idx').textContent = currentQIdx + 1;
+      document.getElementById('run-q-total').textContent = total;
+      document.getElementById('run-q-cat').textContent = q.category || 'Trivia';
+      document.getElementById('run-progress-bar').style.width = `${((currentQIdx + 1) / total) * 100}%`;
+
+      document.getElementById('run-q-img').src = q.image || selectedQuiz.coverImage;
+      document.getElementById('run-q-caption').textContent = q.imageCaption || selectedQuiz.title;
+      document.getElementById('run-q-text').textContent = q.question;
+
+      const letters = ['A', 'B', 'C', 'D'];
+      document.getElementById('run-options-list').innerHTML = q.options
+        .map((opt, idx) => {
+          const picked = activeAnswers[currentQIdx] === idx;
+          return `
+            <button onclick="pickRunOption(${idx})" class="w-full text-left p-4 rounded-2xl border transition flex items-center gap-3.5 ${
+              picked
+                ? 'bg-neonPink/20 border-neonPink text-white shadow-neon'
+                : 'glass-card border-white/10 text-slate-200 hover:text-white'
+            }">
+              <span class="w-8 h-8 rounded-xl flex items-center justify-center font-display font-bold text-sm shrink-0 ${
+                picked ? 'bg-neonPink text-white' : 'bg-white/10 text-slate-300'
+              }">${letters[idx]}</span>
+              <span class="font-medium text-sm sm:text-base">${escapeHTML(opt)}</span>
+            </button>
+          `;
+        })
+        .join('');
+
+      document.getElementById('run-prev-btn').disabled = currentQIdx === 0;
+      const isLast = currentQIdx === total - 1;
+      document.getElementById('run-next-btn').classList.toggle('hidden', isLast);
+      document.getElementById('run-submit-btn').classList.toggle('hidden', !isLast);
+    }
+
+    window.pickRunOption = function (idx) {
+      activeAnswers[currentQIdx] = idx;
+      renderRunQuestion();
+    };
+
+    window.prevRunQuestion = function () {
+      if (currentQIdx > 0) {
+        currentQIdx--;
+        renderRunQuestion();
+      }
+    };
+
+    window.nextRunQuestion = function () {
+      if (activeAnswers[currentQIdx] === null) {
+        showToast('Select an answer first!', 'warning');
+        return;
+      }
+      if (currentQIdx < selectedQuiz.questions.length - 1) {
+        currentQIdx++;
+        renderRunQuestion();
+      }
+    };
+
+    window.submitActiveQuiz = async function () {
+      const unanswered = activeAnswers.findIndex((a) => a === null);
+      if (unanswered !== -1) {
+        showToast(`Please answer Question ${unanswered + 1} first.`, 'warning');
+        currentQIdx = unanswered;
+        renderRunQuestion();
+        return;
+      }
+
+      if (!db || !currentUser) {
+        showToast('Database unavailable in offline preview.', 'error');
+        return;
+      }
+
+      const btn = document.getElementById('run-submit-btn');
+      btn.disabled = true;
+      btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin mr-1.5"></i>Locking...`;
+
+      try {
+        // Strict composite doc ID: {quizId}__{uid} enforces 1 attempt per user per quiz
+        const submissionDocId = `${selectedQuiz.id}__${currentUser.uid}`;
+        const subRef = doc(db, 'artifacts', appId, 'public', 'data', 'studio_submissions', submissionDocId);
+        const existingSnap = await getDoc(subRef);
+
+        if (existingSnap.exists()) {
+          clearInterval(runTimerInterval);
+          showToast('Attempt already recorded for this quiz!', 'warning');
+          showLockedQuizScorecard(selectedQuiz, existingSnap.data());
+          return;
+        }
+
+        clearInterval(runTimerInterval);
+        const timeSeconds = Math.max(1, Math.floor((Date.now() - quizStartTimestamp) / 1000));
+        let score = 0;
+        selectedQuiz.questions.forEach((q, idx) => {
+          if (activeAnswers[idx] === q.correctIndex) score++;
+        });
+
+        const payload = {
+          quizId: selectedQuiz.id,
+          quizTitle: selectedQuiz.title,
+          uid: currentUser.uid,
+          nickname: playerNickname,
+          score,
+          totalQuestions: selectedQuiz.questions.length,
+          timeSeconds,
+          answers: activeAnswers,
+          submittedAtISO: new Date().toISOString(),
+          createdAt: serverTimestamp()
+        };
+
+        await setDoc(subRef, payload);
+
+        // Check if player took #1 spot to trigger live notification
+        const priorSubs = getSubmissionsForQuiz(selectedQuiz.id);
+        const isNewFirst =
+          priorSubs.length === 0 ||
+          score > priorSubs[0].score ||
+          (score === priorSubs[0].score && timeSeconds < priorSubs[0].timeSeconds);
+
+        if (isNewFirst) {
+          await broadcastNotification(
+            `👑 ${playerNickname} just took #1 on "${selectedQuiz.title}" (${score}/${selectedQuiz.questions.length} in ${formatSeconds(timeSeconds)})!`,
+            'top_score'
+          );
+        }
+
+        showToast(`Score locked: ${score}/${selectedQuiz.questions.length}!`, 'success');
+        showLockedQuizScorecard(selectedQuiz, payload);
+      } catch (err) {
+        console.error('Submit error:', err);
+        btn.disabled = false;
+        btn.innerHTML = `<i class="fa-solid fa-lock mr-1.5"></i>Submit & Lock Score`;
+        showToast('Submit failed: ' + err.message, 'error');
+      }
+    };
+
+    function showLockedQuizScorecard(quiz, sub) {
+      document.getElementById('detail-intro-card').classList.add('hidden');
+      document.getElementById('detail-runner-card').classList.add('hidden');
+      document.getElementById('detail-locked-card').classList.remove('hidden');
+
+      document.getElementById('lock-quiz-title').textContent = quiz.title;
+      document.getElementById('lock-player-name').textContent = sub.nickname || playerNickname;
+      document.getElementById('lock-score').textContent = sub.score;
+      document.getElementById('lock-total').textContent = quiz.questions.length;
+      document.getElementById('lock-time').textContent = formatSeconds(sub.timeSeconds || 0);
+
+      updateLockedRankDisplay(quiz.id);
+
+      const breakdownEl = document.getElementById('lock-breakdown-list');
+      breakdownEl.innerHTML = quiz.questions
+        .map((q, idx) => {
+          const picked = (sub.answers || [])[idx];
+          const isCorrect = picked === q.correctIndex;
+          return `
+            <div class="p-4 rounded-2xl border ${isCorrect ? 'bg-emerald-950/25 border-emerald-500/30' : 'bg-rose-950/25 border-rose-500/30'}">
+              <div class="flex items-center gap-2 text-xs font-bold ${isCorrect ? 'text-emerald-400' : 'text-rose-400'}">
+                <span>Q${idx + 1}</span>
+                <span>•</span>
+                <span>${isCorrect ? 'Correct' : 'Incorrect'}</span>
+              </div>
+              <p class="font-semibold text-sm text-white mt-1">${escapeHTML(q.question)}</p>
+              <p class="text-xs text-slate-300 mt-1">Your Answer: <strong>${escapeHTML(picked !== undefined && picked !== null ? q.options[picked] : 'None')}</strong></p>
+              ${!isCorrect ? `<p class="text-xs text-emerald-300 mt-0.5">Correct Answer: <strong>${escapeHTML(q.options[q.correctIndex])}</strong></p>` : ''}
+              ${q.explanation ? `<p class="text-[11px] text-slate-400 italic mt-1">${escapeHTML(q.explanation)}</p>` : ''}
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    function updateLockedRankDisplay(quizId) {
+      if (!currentUser) return;
+      const subs = getSubmissionsForQuiz(quizId);
+      const rankIdx = subs.findIndex((s) => s.uid === currentUser.uid);
+      document.getElementById('lock-rank').textContent = rankIdx !== -1 ? `#${rankIdx + 1}` : '#-';
+    }
+
+    window.copyResultCard = function () {
+      if (!selectedQuiz || !currentUser) return;
+      const sub = getMySubmissionForQuiz(selectedQuiz.id);
+      if (!sub) return;
+
+      const subs = getSubmissionsForQuiz(selectedQuiz.id);
+      const rankIdx = subs.findIndex((s) => s.uid === currentUser.uid);
+      const rankText = rankIdx !== -1 ? `#${rankIdx + 1} of ${subs.length}` : 'Verified';
+
+      const shareText = [
+        `✨ ${selectedQuiz.title} ✨`,
+        `👤 Player: ${sub.nickname}`,
+        `🏆 Score: ${sub.score}/${selectedQuiz.questions.length} (${rankText})`,
+        `⏱️ Time: ${formatSeconds(sub.timeSeconds || 0)}`,
+        `🔗 Play on EVOL Quiz Studio!`
+      ].join('\n');
+
+      const tempInput = document.createElement('textarea');
+      tempInput.value = shareText;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      document.execCommand('copy');
+      document.body.removeChild(tempInput);
+
+      showToast('Result card copied! Paste it into your group chat.', 'success');
+    };
+
+    // =========================================================================
+    // 8. PER-QUIZ LEADERBOARD RENDERING
+    // =========================================================================
+    function renderSelectedQuizLeaderboard() {
+      if (!selectedQuiz) return;
+      const subs = getSubmissionsForQuiz(selectedQuiz.id);
+      document.getElementById('lb-quiz-heading').textContent = `${selectedQuiz.title} — Standings`;
+      document.getElementById('subtab-lb-count').textContent = subs.length;
+
+      const podiumEl = document.getElementById('lb-podium');
+      const tbody = document.getElementById('lb-table-body');
+
+      if (subs.length === 0) {
+        podiumEl.innerHTML = '';
+        tbody.innerHTML = `<tr><td colspan="5" class="py-10 text-center text-slate-400">No scores submitted yet. Be the first to claim #1!</td></tr>`;
+        return;
+      }
+
+      const podiumMeta = [
+        { label: '1st Place', icon: 'fa-crown', color: 'text-amber-400', border: 'border-amber-400/50' },
+        { label: '2nd Place', icon: 'fa-medal', color: 'text-slate-300', border: 'border-slate-300/40' },
+        { label: '3rd Place', icon: 'fa-award', color: 'text-amber-600', border: 'border-amber-700/40' }
+      ];
+
+      podiumEl.innerHTML = subs
+        .slice(0, 3)
+        .map((entry, idx) => {
+          const m = podiumMeta[idx];
+          const isMe = currentUser && entry.uid === currentUser.uid;
+          return `
+            <div class="glass-card rounded-2xl p-4 border ${m.border}">
+              <div class="flex items-center justify-between text-xs font-bold ${m.color} mb-2">
+                <span><i class="fa-solid ${m.icon} mr-1.5"></i>${m.label}</span>
+                ${isMe ? '<span class="px-2 py-0.5 rounded bg-neonPink text-white text-[10px]">YOU</span>' : ''}
+              </div>
+              <div class="font-display font-bold text-base text-white truncate">${escapeHTML(entry.nickname)}</div>
+              <div class="mt-2 flex items-baseline justify-between">
+                <span class="text-xl font-display font-extrabold text-neonPink">${entry.score}/${selectedQuiz.questions.length}</span>
+                <span class="text-xs font-mono text-slate-300">${formatSeconds(entry.timeSeconds || 0)}</span>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+
+      tbody.innerHTML = subs
+        .map((entry, idx) => {
+          const isMe = currentUser && entry.uid === currentUser.uid;
+          const dateStr = entry.submittedAtISO ? new Date(entry.submittedAtISO).toLocaleDateString() : 'Verified';
+          return `
+            <tr class="${isMe ? 'bg-neonPink/10' : 'hover:bg-white/[0.03]'}">
+              <td class="py-3.5 px-4 font-mono font-bold text-slate-300">#${idx + 1}</td>
+              <td class="py-3.5 px-4 font-semibold text-white">
+                ${escapeHTML(entry.nickname)}
+                ${isMe ? '<span class="ml-2 px-1.5 py-0.5 rounded text-[10px] font-bold bg-neonPink text-white">YOU</span>' : ''}
+              </td>
+              <td class="py-3.5 px-4 text-center font-display font-bold text-neonPink">${entry.score}/${selectedQuiz.questions.length}</td>
+              <td class="py-3.5 px-4 text-center font-mono text-xs text-slate-300">${formatSeconds(entry.timeSeconds || 0)}</td>
+              <td class="py-3.5 px-4 text-right text-xs text-slate-400 hidden sm:table-cell">${dateStr}</td>
+            </tr>
+          `;
+        })
+        .join('');
+    }
+
+    window.exportCurrentLeaderboardCSV = function () {
+      if (!selectedQuiz) return;
+      const subs = getSubmissionsForQuiz(selectedQuiz.id);
+      const headers = ['Rank', 'Nickname', 'Score', 'Total', 'Time (Seconds)', 'Submitted At'];
+      const rows = subs.map((s, i) => [i + 1, s.nickname, s.score, selectedQuiz.questions.length, s.timeSeconds, s.submittedAtISO || '']);
+      const csv = [headers, ...rows].map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n');
+      triggerDownload(csv, `${selectedQuiz.id}-leaderboard.csv`, 'text/csv;charset=utf-8;');
+      showToast('Exported leaderboard CSV!', 'success');
+    };
+
+    // =========================================================================
+    // 9. BUILT-IN QUIZ BUILDER STUDIO
+    // =========================================================================
+    function resetBuilderForm() {
+      document.getElementById('build-title').value = '';
+      document.getElementById('build-badge').value = 'Fan Challenge';
+      document.getElementById('build-desc').value = '';
+      document.getElementById('build-cover-url').value = '';
+      builderCoverDataURI = '';
+      builderQuestions = [
+        {
+          category: 'Round 1',
+          question: '',
+          options: ['', '', '', ''],
+          correctIndex: 0,
+          explanation: '',
+          image: ''
+        }
+      ];
+      renderBuilderQuestions();
+    }
+
+    window.handleBuilderCoverUpload = function (event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        builderCoverDataURI = e.target.result;
+        document.getElementById('build-cover-url').value = '(Uploaded custom cover image)';
+        showToast('Cover photo attached!', 'success');
+      };
+      reader.readAsDataURL(file);
+    };
+
+    window.addBuilderQuestion = function () {
+      builderQuestions.push({
+        category: `Round ${builderQuestions.length + 1}`,
+        question: '',
+        options: ['', '', '', ''],
+        correctIndex: 0,
+        explanation: '',
+        image: ''
+      });
+      renderBuilderQuestions();
+    };
+
+    window.removeBuilderQuestion = function (idx) {
+      if (builderQuestions.length <= 1) {
+        showToast('A quiz needs at least 1 question.', 'warning');
+        return;
+      }
+      builderQuestions.splice(idx, 1);
+      renderBuilderQuestions();
+    };
+
+    window.handleBuilderQPhotoUpload = function (qIdx, event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        builderQuestions[qIdx].image = e.target.result;
+        showToast(`Attached photo to Question ${qIdx + 1}`, 'success');
+      };
+      reader.readAsDataURL(file);
+    };
+
+    function renderBuilderQuestions() {
+      document.getElementById('builder-q-count').textContent = builderQuestions.length;
+      const container = document.getElementById('builder-questions-list');
+
+      container.innerHTML = builderQuestions
+        .map((q, qIdx) => {
+          return `
+            <div class="glass-card rounded-2xl p-5 space-y-4 border border-white/10">
+              <div class="flex items-center justify-between">
+                <span class="font-display font-bold text-sm text-neonPink">Question ${qIdx + 1}</span>
+                <button onclick="removeBuilderQuestion(${qIdx})" class="text-xs text-rose-400 hover:underline">
+                  <i class="fa-solid fa-trash mr-1"></i>Remove
+                </button>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <input
+                  type="text"
+                  placeholder="Category (e.g., Debut)"
+                  value="${escapeHTML(q.category)}"
+                  onchange="builderQuestions[${qIdx}].category = this.value"
+                  class="px-3.5 py-2.5 rounded-xl bg-black/50 border border-white/10 text-xs text-white"
+                />
+                <div class="sm:col-span-2 flex gap-2">
+                  <input
+                    type="url"
+                    placeholder="Question photo URL (optional)"
+                    value="${q.image && !q.image.startsWith('data:') ? escapeHTML(q.image) : ''}"
+                    onchange="builderQuestions[${qIdx}].image = this.value"
+                    class="flex-1 px-3.5 py-2.5 rounded-xl bg-black/50 border border-white/10 text-xs text-white"
+                  />
+                  <label class="px-3 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold text-white cursor-pointer shrink-0">
+                    <i class="fa-solid fa-upload mr-1"></i>Photo
+                    <input type="file" accept="image/*" onchange="handleBuilderQPhotoUpload(${qIdx}, event)" class="hidden" />
+                  </label>
+                </div>
+              </div>
+
+              <input
+                type="text"
+                placeholder="Type your question here..."
+                value="${escapeHTML(q.question)}"
+                onchange="builderQuestions[${qIdx}].question = this.value"
+                class="w-full px-4 py-3 rounded-xl bg-black/50 border border-white/15 text-sm text-white"
+              />
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                ${[0, 1, 2, 3]
+                  .map(
+                    (optIdx) => `
+                  <div class="flex items-center gap-2 bg-black/40 p-2 rounded-xl border border-white/10">
+                    <input
+                      type="radio"
+                      name="correct-${qIdx}"
+                      ${q.correctIndex === optIdx ? 'checked' : ''}
+                      onchange="builderQuestions[${qIdx}].correctIndex = ${optIdx}"
+                      class="accent-neonPink w-4 h-4 cursor-pointer"
+                      title="Mark as correct answer"
+                    />
+                    <input
+                      type="text"
+                      placeholder="Option ${['A', 'B', 'C', 'D'][optIdx]}"
+                      value="${escapeHTML(q.options[optIdx])}"
+                      onchange="builderQuestions[${qIdx}].options[${optIdx}] = this.value"
+                      class="flex-1 bg-transparent text-xs text-white focus:outline-none"
+                    />
+                  </div>
+                `
+                  )
+                  .join('')}
+              </div>
+
+              <input
+                type="text"
+                placeholder="Fun fact / explanation shown after answering (optional)"
+                value="${escapeHTML(q.explanation)}"
+                onchange="builderQuestions[${qIdx}].explanation = this.value"
+                class="w-full px-3.5 py-2 rounded-xl bg-black/40 border border-white/10 text-xs text-slate-300"
+              />
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    window.publishNewQuiz = async function (alsoExportHTML = false) {
+      const title = document.getElementById('build-title').value.trim();
+      const badge = document.getElementById('build-badge').value.trim() || 'Fan Challenge';
+      const description = document.getElementById('build-desc').value.trim();
+      const urlInput = document.getElementById('build-cover-url').value.trim();
+
+      if (!title || !description) {
+        showToast('Please enter a quiz title and description.', 'warning');
+        return;
+      }
+
+      for (let i = 0; i < builderQuestions.length; i++) {
+        const q = builderQuestions[i];
+        if (!q.question.trim() || q.options.some((o) => !o.trim())) {
+          showToast(`Please complete Question ${i + 1} and all 4 options.`, 'warning');
+          return;
+        }
+      }
+
+      const coverImage =
+        builderCoverDataURI ||
+        (urlInput && urlInput.startsWith('http') ? urlInput : createConceptArtSVG(title.toUpperCase().slice(0, 18), badge.toUpperCase(), '#06b6d4', '#ff2a85'));
+
+      const quizId = `${title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${Date.now().toString(36)}`;
+      const newQuizObj = {
+        id: quizId,
+        title,
+        badge,
+        description,
+        coverImage,
+        createdAtISO: new Date().toISOString(),
+        questions: builderQuestions.map((q) => ({
+          ...q,
+          image: q.image || coverImage,
+          imageCaption: `${title} • ${q.category}`
+        }))
+      };
+
+      // Add locally immediately
+      allQuizzes.unshift(newQuizObj);
+      renderQuizHub();
+
+      // Save to Firestore if connected
+      if (db && currentUser) {
+        try {
+          const qDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'studio_quizzes', quizId);
+          await setDoc(qDocRef, newQuizObj);
+          await broadcastNotification(`✨ New Quiz Published: "${title}" (${newQuizObj.questions.length} Qs)!`, 'new_quiz');
+        } catch (err) {
+          console.warn('Firestore quiz save note:', err);
+        }
+      }
+
+      showToast(`Published "${title}"!`, 'success');
+      resetBuilderForm();
+      navigateTo('hub');
+
+      if (alsoExportHTML) {
+        exportStandaloneHTML();
+      }
+    };
+
+    // =========================================================================
+    // 10. EXPORT UPDATED INDEX.HTML FOR GITHUB PAGES
+    // =========================================================================
+    window.openExportModal = function () {
+      document.getElementById('export-modal').classList.remove('hidden');
+    };
+    window.closeExportModal = function () {
+      document.getElementById('export-modal').classList.add('hidden');
+    };
+
+    window.exportStandaloneHTML = function () {
+      try {
+        const fullHTML = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+        const serializedQuizzes = JSON.stringify(allQuizzes, null, 2);
+        const updatedHTML = fullHTML.replace(
+          /\/\* __EMBEDDED_QUIZZES_START__ \*\/[\s\S]*?\/\* __EMBEDDED_QUIZZES_END__ \*\//,
+          `/* __EMBEDDED_QUIZZES_START__ */\n    const EMBEDDED_QUIZZES = ${serializedQuizzes};\n    /* __EMBEDDED_QUIZZES_END__ */`
+        );
+        triggerDownload(updatedHTML, 'index.html', 'text/html;charset=utf-8;');
+        showToast('Exported updated index.html! Upload it to GitHub Pages to update your site.', 'success');
+      } catch (err) {
+        showToast('Export failed: ' + err.message, 'error');
+      }
+    };
+
+    window.exportAllQuizzesJSON = function () {
+      triggerDownload(JSON.stringify({ exportedAt: new Date().toISOString(), quizzes: allQuizzes }, null, 2), 'evol-studio-quizzes.json', 'application/json');
+      showToast('Exported evol-studio-quizzes.json!', 'success');
+    };
+
+    function triggerDownload(content, filename, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    // =========================================================================
+    // 11. NAVIGATION & UTILITIES
+    // =========================================================================
+    window.navigateTo = function (viewName) {
+      document.getElementById('view-hub').classList.toggle('hidden', viewName !== 'hub');
+      document.getElementById('view-quiz-detail').classList.toggle('hidden', viewName !== 'quiz-detail');
+      document.getElementById('view-builder').classList.toggle('hidden', viewName !== 'builder');
+
+      const navHub = document.getElementById('nav-hub');
+      const navBuilder = document.getElementById('nav-builder');
+
+      if (viewName === 'builder') {
+        navBuilder.className = 'px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-neonPink text-white shadow transition flex items-center gap-1.5';
+        navHub.className = 'px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 hover:text-white hover:bg-white/10 transition flex items-center gap-1.5';
+      } else {
+        navHub.className = 'px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-neonPink text-white shadow transition flex items-center gap-1.5';
+        navBuilder.className = 'px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 hover:text-white hover:bg-white/10 transition flex items-center gap-1.5';
+      }
+    };
+
+    function formatSeconds(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function escapeHTML(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const styles = {
+        success: 'border-emerald-500/40 bg-emerald-950/95 text-emerald-200',
+        warning: 'border-amber-500/40 bg-amber-950/95 text-amber-200',
+        error: 'border-rose-500/40 bg-rose-950/95 text-rose-200',
+        info: 'border-neonViolet/40 bg-[#1a132b]/95 text-slate-100'
+      };
+      const icons = {
+        success: 'fa-circle-check text-emerald-400',
+        warning: 'fa-triangle-exclamation text-amber-400',
+        error: 'fa-circle-xmark text-rose-400',
+        info: 'fa-sparkles text-neonPink'
+      };
+
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto p-3.5 rounded-2xl border backdrop-blur-md shadow-xl flex items-center gap-3 text-xs sm:text-sm transition-all duration-300 ${styles[type] || styles.info}`;
+      toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info} text-base shrink-0"></i><span class="flex-1">${escapeHTML(message)}</span>`;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(-8px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 3600);
+    }
+
+    // Boot Studio
+    initApp();
+  </script>
+</body>
+</html>
