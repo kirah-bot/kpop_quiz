@@ -9,7 +9,7 @@ What It Does
 * **Installable App (PWA):** Can be added to your iPhone or Android home screen to work just like a native app.
 
 How to Play
-1. Visit the live GitHub Pages link: 
+1. Visit the live GitHub Pages link: https://kirah-bot.github.io/kpop_quiz/
 2. Pick a nickname (or link your Google account).
 3. Choose a K-Pop quiz and test your knowledge!
 
