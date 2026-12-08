@@ -971,14 +971,18 @@
       resetBuilderForm();
       renderQuizHub();
 
-      try {
-        if (typeof __firebase_config === 'undefined') {
-          showToast('Offline preview mode: quizzes work locally; connect Firebase for live sync.', 'info');
-          return;
-        }
-
-        const firebaseConfig = JSON.parse(__firebase_config);
+            try {
+        const firebaseConfig = {
+          apiKey: "AIzaSyC5pyoqTEYVHwZHA8UPqlx8jI66kJs6z8I",
+          authDomain: "https://firebaseapp.com",
+          projectId: "quiz-kpop-6b13b",
+          storageBucket: "quiz-kpop-6b13b.firebasestorage.app",
+          messagingSenderId: "346405322954",
+          appId: "1:346405322954:web:bdb2dc37499d34e2e27433",
+          measurementId: "G-GBK5WEXQF5"
+        };
         const app = initializeApp(firebaseConfig);
+
         auth = getAuth(app);
         db = getFirestore(app);
 
